@@ -1225,6 +1225,7 @@
   irq_work_run
   irq_work_sync
   is_vmalloc_addr
+  is_wrapfd_file
   jiffies
   jiffies64_to_msecs
   jiffies_to_msecs
@@ -2903,6 +2904,14 @@
   wireless_send_event
   woken_wake_function
   work_busy
+  wrapfd_acquire_ownership
+  wrapfd_add_listener
+  wrapfd_allow_guests
+  wrapfd_del_listener
+  wrapfd_get_mappable
+  wrapfd_prohibit_guests
+  wrapfd_put_mappable
+  wrapfd_release_ownership
   __write_overflow_field
   ww_mutex_lock
   ww_mutex_unlock
