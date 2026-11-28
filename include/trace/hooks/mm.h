@@ -308,6 +308,9 @@ DECLARE_HOOK(android_vh_folio_add_lru,
 DECLARE_HOOK(android_vh_count_workingset_refault,
 	TP_PROTO(struct folio *folio),
 	TP_ARGS(folio));
+DECLARE_HOOK(android_vh_workingset_memcg_refault_skip_account,
+	TP_PROTO(struct folio *folio, struct lruvec *lruvec, bool *skip),
+	TP_ARGS(folio, lruvec, skip));
 DECLARE_HOOK(android_vh_swapmem_gather_init,
 	TP_PROTO(struct mm_struct *mm),
 	TP_ARGS(mm));
