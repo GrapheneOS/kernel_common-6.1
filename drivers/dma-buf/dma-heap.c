@@ -8,6 +8,7 @@
 
 #include <linux/bug.h>
 #include <linux/cdev.h>
+#include <linux/container_of.h>
 #include <linux/debugfs.h>
 #include <linux/device.h>
 #include <linux/dma-buf.h>
@@ -51,6 +52,25 @@ struct dma_heap {
 	struct kref refcount;
 	struct device *heap_dev;
 };
+
+/*
+ * Enclosing wrapper to store has_ext_ops without modifying the KMI-frozen
+ * struct dma_heap layout tracked in android/abi_gki_aarch64.stg.
+ */
+struct dma_heap_internal {
+	struct dma_heap heap;
+	bool has_ext_ops;
+};
+
+static const struct dma_heap_ops_ext *dma_heap_get_ops_ext(struct dma_heap *heap)
+{
+	struct dma_heap_internal *internal =
+		container_of(heap, struct dma_heap_internal, heap);
+
+	if (!internal->has_ext_ops)
+		return NULL;
+	return container_of(heap->ops, struct dma_heap_ops_ext, ops);
+}
 
 static LIST_HEAD(heap_list);
 static DEFINE_MUTEX(heap_list_lock);
@@ -338,6 +358,7 @@ static long dma_heap_ioctl_recycle(struct file *file, void *data)
 {
 	struct dma_heap_recycle_data *recycle_data = data;
 	struct dma_heap *heap = file->private_data;
+	const struct dma_heap_ops_ext *ops_ext;
 	u32 in_count = recycle_data->in_count;
 	u32 out_count = recycle_data->out_count;
 	struct dma_buf **in_bufs, **out_bufs;
@@ -352,7 +373,8 @@ static long dma_heap_ioctl_recycle(struct file *file, void *data)
 	if (ret)
 		return ret;
 
-	if (!heap->ops->prepare_recycle || !heap->ops->abort_recycle || !heap->ops->recycle)
+	ops_ext = dma_heap_get_ops_ext(heap);
+	if (!ops_ext || !ops_ext->prepare_recycle || !ops_ext->abort_recycle || !ops_ext->recycle)
 		return -EOPNOTSUPP;
 
 	in_fds = memdup_array_user(u64_to_user_ptr(recycle_data->in_fds_ptr),
@@ -390,8 +412,8 @@ static long dma_heap_ioctl_recycle(struct file *file, void *data)
 		goto err_put_unused_fds;
 	}
 
-	recycle_priv = heap->ops->prepare_recycle(heap, in_count, in_bufs, out_count, out_lens,
-						  recycle_data->fd_flags, recycle_data->heap_flags);
+	recycle_priv = ops_ext->prepare_recycle(heap, in_count, in_bufs, out_count, out_lens,
+						recycle_data->fd_flags, recycle_data->heap_flags);
 	if (IS_ERR(recycle_priv)) {
 		ret = PTR_ERR(recycle_priv);
 		goto err_put_donors;
@@ -429,7 +451,7 @@ static long dma_heap_ioctl_recycle(struct file *file, void *data)
 	 * the task before the outputs are accounted to it.
 	 */
 	need_abort = false;
-	heap->ops->recycle(heap, recycle_priv, out_bufs);
+	ops_ext->recycle(heap, recycle_priv, out_bufs);
 
 	for (i = 0; i < out_count; i++) {
 		if (WARN_ON_ONCE(IS_ERR_OR_NULL(out_bufs[i]))) {
@@ -465,7 +487,7 @@ err_reinstall_donor_fds:
 	while (i--)
 		fd_reinstall(in_fds[i], in_bufs[i]->file);
 	if (need_abort)
-		heap->ops->abort_recycle(heap, recycle_priv);
+		ops_ext->abort_recycle(heap, recycle_priv);
 err_put_donors:
 	i = in_count;
 	while (i--)
@@ -579,6 +601,8 @@ EXPORT_SYMBOL_GPL(dma_heap_get_drvdata);
 static void dma_heap_release(struct kref *ref)
 {
 	struct dma_heap *heap = container_of(ref, struct dma_heap, refcount);
+	struct dma_heap_internal *internal =
+		container_of(heap, struct dma_heap_internal, heap);
 	int minor = MINOR(heap->heap_devt);
 
 	/* Note, we already holding the heap_list_lock here */
@@ -588,7 +612,7 @@ static void dma_heap_release(struct kref *ref)
 	cdev_del(&heap->heap_cdev);
 	xa_erase(&dma_heap_minors, minor);
 
-	kfree(heap);
+	kfree(internal);
 }
 
 void dma_heap_put(struct dma_heap *h)
@@ -631,8 +655,10 @@ EXPORT_SYMBOL_GPL(dma_heap_get_name);
 
 struct dma_heap *dma_heap_add(const struct dma_heap_export_info *exp_info)
 {
-	const struct dma_heap_ops *ops = exp_info->ops;
+	struct dma_heap_internal *internal;
 	struct dma_heap *heap, *h, *err_ret;
+	const struct dma_heap_ops *ops;
+	bool has_ext_ops;
 	unsigned int minor;
 	int ret;
 
@@ -641,25 +667,35 @@ struct dma_heap *dma_heap_add(const struct dma_heap_export_info *exp_info)
 		return ERR_PTR(-EINVAL);
 	}
 
+	has_ext_ops = (unsigned long)exp_info->ops & DMA_HEAP_OPS_EXT_FLAG;
+	ops = (const struct dma_heap_ops *)((unsigned long)exp_info->ops & ~DMA_HEAP_OPS_EXT_FLAG);
+
 	if (!ops || !ops->allocate) {
 		pr_err("dma_heap: Cannot add heap with invalid ops struct\n");
 		return ERR_PTR(-EINVAL);
 	}
 
-	/* Recycling is optional, but a heap supporting it must provide all of its ops. */
-	if ((ops->prepare_recycle || ops->abort_recycle || ops->recycle) &&
-	    !(ops->prepare_recycle && ops->abort_recycle && ops->recycle)) {
-		pr_err("dma_heap: Cannot add heap with invalid ops struct\n");
-		return ERR_PTR(-EINVAL);
+	if (has_ext_ops) {
+		const struct dma_heap_ops_ext *ops_ext =
+			container_of(ops, struct dma_heap_ops_ext, ops);
+
+		/* Recycling is optional, but a heap supporting it must provide all of its ops. */
+		if ((ops_ext->prepare_recycle || ops_ext->abort_recycle || ops_ext->recycle) &&
+		    !(ops_ext->prepare_recycle && ops_ext->abort_recycle && ops_ext->recycle)) {
+			pr_err("dma_heap: Cannot add heap with invalid ops struct\n");
+			return ERR_PTR(-EINVAL);
+		}
 	}
 
-	heap = kzalloc(sizeof(*heap), GFP_KERNEL);
-	if (!heap)
+	internal = kzalloc(sizeof(*internal), GFP_KERNEL);
+	if (!internal)
 		return ERR_PTR(-ENOMEM);
+	internal->has_ext_ops = has_ext_ops;
+	heap = &internal->heap;
 
 	kref_init(&heap->refcount);
 	heap->name = exp_info->name;
-	heap->ops = exp_info->ops;
+	heap->ops = ops;
 	heap->priv = exp_info->priv;
 
 	/* Find unused minor number */
@@ -722,7 +758,7 @@ err2:
 err1:
 	xa_erase(&dma_heap_minors, minor);
 err0:
-	kfree(heap);
+	kfree(internal);
 	return err_ret;
 }
 EXPORT_SYMBOL_GPL(dma_heap_add);
