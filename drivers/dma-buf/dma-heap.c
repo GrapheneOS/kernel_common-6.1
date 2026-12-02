@@ -445,10 +445,10 @@ static long dma_heap_ioctl_recycle(struct file *file, void *data)
 	}
 
 	/*
-	 * Pass 3: Populate the outputs, which take their own references to the donor memory they
-	 * reuse. Once the exporter fills every slot in out_bufs, nothing below can fail: close the
-	 * donor FDs and drop the donors, then publish the outputs. The donors are unaccounted from
-	 * the task before the outputs are accounted to it.
+	 * Pass 3: Populate the outputs with the reused donor memory. Once the exporter fills every
+	 * slot in out_bufs, nothing below can fail: close the donor FDs and drop the donors, then
+	 * publish the outputs. The donors are unaccounted from the task before the outputs are
+	 * accounted to it.
 	 */
 	need_abort = false;
 	ops_ext->recycle(heap, recycle_priv, out_bufs);

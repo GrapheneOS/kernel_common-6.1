@@ -40,9 +40,9 @@ struct dma_heap_ops {
  *			private context or ERR_PTR(-errno)
  * @abort_recycle:	free everything allocated by @prepare_recycle, including @recycle_priv,
  *			without touching the donors
- * @recycle:		populate the output dmabufs, which take their own references to the donor
- *			memory they reuse, store them in @out_bufs and free @recycle_priv; called
- *			while the donors are still held, and cannot fail
+ * @recycle:		populate the output dmabufs with the reused donor memory, store them in
+ *			@out_bufs and free @recycle_priv; called while the donors are exclusively
+ *			held, and cannot fail
  */
 struct dma_heap_ops_ext {
 	struct dma_heap_ops ops;
