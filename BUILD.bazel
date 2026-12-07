@@ -893,6 +893,7 @@ ddk_headers(
 ddk_headers(
     name = "all_headers_allowlist_aarch64",
     hdrs = [
+        "drivers/dma-buf/heaps/recycle_helper.h",
         ":all_headers_allowlist_aarch64_globs",
         ":all_headers_allowlist_common_globs",
     ],
@@ -902,6 +903,7 @@ ddk_headers(
     linux_includes = [
         "arch/arm64/include",
         "arch/arm64/include/uapi",
+        "drivers/dma-buf/heaps",
         "include",
         "include/uapi",
     ],
@@ -947,6 +949,7 @@ ddk_headers(
 ddk_headers(
     name = "all_headers_allowlist_x86_64",
     hdrs = [
+        "drivers/dma-buf/heaps/recycle_helper.h",
         ":all_headers_allowlist_common_globs",
         ":all_headers_allowlist_x86_64_globs",
     ],
@@ -956,6 +959,7 @@ ddk_headers(
     linux_includes = [
         "arch/x86/include",
         "arch/x86/include/uapi",
+        "drivers/dma-buf/heaps",
         "include",
         "include/uapi",
     ],
@@ -1068,11 +1072,52 @@ cc_library(
 )
 
 cc_binary_with_abi(
+    name = "kselftest_dmabuf_heap_recycle",
+    srcs = [
+        "include/uapi/linux/dma-buf.h",
+        "include/uapi/linux/dma-heap.h",
+        "include/uapi/linux/wrapfd.h",
+        "tools/testing/selftests/dmabuf-heaps/dmabuf-heap-recycle.c",
+    ],
+    copts = _KSELFTEST_COPTS,
+    includes = [
+        "include/uapi",
+        "tools/include",
+        "tools/testing/selftests",
+    ],
+    linkopts = ["-static"],
+    path_prefix = _KSELFTEST_DIR,
+    target_compatible_with = ["@platforms//os:android"],
+    visibility = ["//visibility:private"],
+    deps = [":kselftest_headers_lib"],
+)
+
+cc_binary_with_abi(
+    name = "kselftest_dmabuf_heap_recycle_bench",
+    srcs = [
+        "include/uapi/linux/dma-heap.h",
+        "tools/testing/selftests/dmabuf-heaps/dmabuf-heap-recycle-bench.c",
+    ],
+    copts = _KSELFTEST_COPTS,
+    includes = [
+        "include/uapi",
+        "tools/include",
+        "tools/testing/selftests",
+    ],
+    linkopts = ["-static"],
+    path_prefix = _KSELFTEST_DIR,
+    target_compatible_with = ["@platforms//os:android"],
+    visibility = ["//visibility:private"],
+    deps = [":kselftest_headers_lib"],
+)
+
+cc_binary_with_abi(
     name = "kselftest_wrapfd_test",
     srcs = [
         "include/uapi/linux/wrapfd.h",
         "tools/include/linux/align.h",
         "tools/include/uapi/linux/const.h",
+        "tools/testing/selftests/drivers/wrapfd/load_gate.h",
         "tools/testing/selftests/drivers/wrapfd/wrapfd.c",
     ],
     copts = _KSELFTEST_COPTS,
@@ -1102,6 +1147,7 @@ copy_file(
 android_filegroup(
     name = "kselftest_tests_arm64",
     srcs = [
+        ":kselftest_dmabuf_heap_recycle_arm64",
         ":kselftest_gen_config",
         ":kselftest_wrapfd_test_arm64",
     ],
@@ -1112,6 +1158,7 @@ android_filegroup(
 android_filegroup(
     name = "kselftest_tests_x86_64",
     srcs = [
+        ":kselftest_dmabuf_heap_recycle_x86_64",
         ":kselftest_gen_config",
         ":kselftest_wrapfd_test_x86_64",
     ],
