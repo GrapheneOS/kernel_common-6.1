@@ -2291,14 +2291,16 @@ static inline void __dst_negative_advice(struct sock *sk)
 	 */
 	android_dst_ops_negative_advice_new_t negative_advice;
 	void *c_is_fun;		/* Work around --Werror=cast-function-type */
+	struct dst_entry *dst;
 
-	struct dst_entry *dst = __sk_dst_get(sk);
-
+	rcu_read_lock();
+	dst = __sk_dst_get(sk);
 	if (dst && dst->ops->negative_advice) {
 		c_is_fun = dst->ops->negative_advice;
 		negative_advice = c_is_fun;
 		negative_advice(sk, dst);
 	}
+	rcu_read_unlock();
 }
 
 static inline void dst_negative_advice(struct sock *sk)
