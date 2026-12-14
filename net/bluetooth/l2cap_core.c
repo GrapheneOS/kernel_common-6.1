@@ -6828,9 +6828,13 @@ static void l2cap_chan_le_send_credits(struct l2cap_chan *chan)
 	pkt.cid     = cpu_to_le16(chan->scid);
 	pkt.credits = cpu_to_le16(return_credits);
 
-	chan->ident = l2cap_get_ident(conn);
-
-	l2cap_send_cmd(conn, chan->ident, L2CAP_LE_CREDITS, sizeof(pkt), &pkt);
+	/* L2CAP_LE_CREDITS has no response so it uses the reserved ident rather
+	 * than one from l2cap_get_ident(), which could collide with the ident
+	 * of a request still outstanding. A reject of it can't match any
+	 * request either.
+	 */
+	l2cap_send_cmd(conn, L2CAP_IDENT_LE_CREDITS, L2CAP_LE_CREDITS,
+		       sizeof(pkt), &pkt);
 }
 
 static int l2cap_ecred_recv(struct l2cap_chan *chan, struct sk_buff *skb)
