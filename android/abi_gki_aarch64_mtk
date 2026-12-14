@@ -1206,6 +1206,7 @@
   hid_ignore
   hid_input_report
   hid_parse_report
+  hid_safe_input_report
   high_memory
   housekeeping_cpumask
   housekeeping_overridden

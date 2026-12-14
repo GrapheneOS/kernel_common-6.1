@@ -249,7 +249,11 @@ DEFINE_STATIC_KEY_TRUE(vm_numa_stat_key);
  * (see __rmqueue()).
  *
  */
+#ifdef CONFIG_CMA
 DEFINE_STATIC_KEY_TRUE(restrict_cma_redirect);
+#else
+DEFINE_STATIC_KEY_FALSE(restrict_cma_redirect);
+#endif
 
 static int __init restrict_cma_redirect_setup(char *str)
 {
