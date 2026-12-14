@@ -9601,6 +9601,13 @@ static int perf_swevent_match(struct perf_event *event,
 				struct perf_sample_data *data,
 				struct pt_regs *regs)
 {
+	struct pmu *ctx_pmu = READ_ONCE(event->ctx->pmu);
+
+	/* A context switch disables the context PMU, which may be shared. */
+	if (this_cpu_read(*event->pmu->pmu_disable_count) ||
+	    this_cpu_read(*ctx_pmu->pmu_disable_count))
+		return 0;
+
 	if (event->attr.type != type)
 		return 0;
 
@@ -9941,6 +9948,12 @@ static int perf_tp_event_match(struct perf_event *event,
 				struct perf_sample_data *data,
 				struct pt_regs *regs)
 {
+	struct pmu *ctx_pmu = READ_ONCE(event->ctx->pmu);
+
+	if (this_cpu_read(*event->pmu->pmu_disable_count) ||
+	    this_cpu_read(*ctx_pmu->pmu_disable_count))
+		return 0;
+
 	if (event->hw.state & PERF_HES_STOPPED)
 		return 0;
 	/*
