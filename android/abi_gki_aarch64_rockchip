@@ -549,6 +549,7 @@
   hid_hw_stop
   hid_open_report
   __hid_register_driver
+  __hid_report_raw_event
   hid_unregister_driver
   hid_validate_values
   hrtimer_cancel

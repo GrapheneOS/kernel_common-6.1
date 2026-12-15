@@ -348161,6 +348161,15 @@ elf_symbol {
   full_name: "__hid_register_driver"
 }
 elf_symbol {
+  id: 0xb5d6f365
+  name: "__hid_report_raw_event"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xdf0bb1fd
+  type_id: 0x9d137c9f
+  full_name: "__hid_report_raw_event"
+}
+elf_symbol {
   id: 0xf245d4a3
   name: "__hrtimer_get_remaining"
   is_defined: true
@@ -426967,6 +426976,7 @@ interface {
   symbol_id: 0xe3bb3be3
   symbol_id: 0xdf924e64
   symbol_id: 0xb3d97fa3
+  symbol_id: 0xb5d6f365
   symbol_id: 0xf245d4a3
   symbol_id: 0x74b9825e
   symbol_id: 0xd672e937
