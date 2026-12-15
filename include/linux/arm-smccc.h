@@ -260,6 +260,7 @@ enum arm_smccc_conduit {
 	SMCCC_CONDUIT_HVC,
 };
 
+#ifdef CONFIG_HAVE_ARM_SMCCC_DISCOVERY
 /**
  * arm_smccc_1_1_get_conduit()
  *
@@ -281,6 +282,11 @@ enum arm_smccc_conduit arm_smccc_1_1_get_conduit(void);
 u32 arm_smccc_get_version(void);
 
 void __init arm_smccc_version_init(u32 version, enum arm_smccc_conduit conduit);
+
+#else   /* CONFIG_HAVE_ARM_SMCCC_DISCOVERY */
+#define arm_smccc_1_1_get_conduit()	SMCCC_CONDUIT_NONE
+#define arm_smccc_get_version()		0
+#endif	/* CONFIG_HAVE_ARM_SMCCC_DISCOVERY */
 
 extern u64 smccc_has_sve_hint;
 
