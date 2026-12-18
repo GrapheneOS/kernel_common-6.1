@@ -146,7 +146,7 @@ static int ufs_bsg_request(struct bsg_job *job)
 
 	ret = ufshcd_rpm_resume_and_get(hba);
 	if (ret)
-		goto out;
+		goto out_complete;
 
 	msgcode = bsg_request->msgcode;
 	switch (msgcode) {
@@ -199,6 +199,7 @@ static int ufs_bsg_request(struct bsg_job *job)
 out:
 	ufshcd_rpm_put_sync(hba);
 	kfree(buff);
+out_complete:
 	bsg_reply->result = ret;
 	if (ret == 0)
 		job->reply_len = !rpmb ? sizeof(struct ufs_bsg_reply) : sizeof(struct ufs_rpmb_reply);
