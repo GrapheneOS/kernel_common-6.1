@@ -4121,7 +4121,8 @@ static void xhci_free_dev(struct usb_hcd *hcd, struct usb_device *udev)
 
 }
 
-int xhci_disable_slot(struct xhci_hcd *xhci, u32 slot_id)
+static int __xhci_disable_slot(struct xhci_hcd *xhci, u32 slot_id,
+			       bool has_virt_dev)
 {
 	struct xhci_command *command;
 	unsigned long flags;
@@ -4132,7 +4133,10 @@ int xhci_disable_slot(struct xhci_hcd *xhci, u32 slot_id)
 	if (!command)
 		return -ENOMEM;
 
-	xhci_debugfs_remove_slot(xhci, slot_id);
+	/* A zero software slot ID skips device cleanup on completion. */
+	command->slot_id = has_virt_dev ? slot_id : 0;
+	if (has_virt_dev)
+		xhci_debugfs_remove_slot(xhci, slot_id);
 
 	spin_lock_irqsave(&xhci->lock, flags);
 	/* Don't disable the slot if the host controller is dead. */
@@ -4163,6 +4167,11 @@ int xhci_disable_slot(struct xhci_hcd *xhci, u32 slot_id)
 	xhci_free_command(xhci, command);
 
 	return 0;
+}
+
+int xhci_disable_slot(struct xhci_hcd *xhci, u32 slot_id)
+{
+	return __xhci_disable_slot(xhci, slot_id, true);
 }
 
 /*
@@ -4256,7 +4265,13 @@ int xhci_alloc_dev(struct usb_hcd *hcd, struct usb_device *udev)
 	if (ret) {
 		xhci_warn(xhci, "%s: Failed to sync device context failed, err=%d",
 			  __func__, ret);
-		goto disable_slot;
+		xhci_disable_slot(xhci, slot_id);
+		spin_lock_irqsave(&xhci->lock, flags);
+		vdev = xhci->devs[slot_id];
+		if (vdev && vdev->udev == udev)
+			xhci_free_virt_device(xhci, slot_id);
+		spin_unlock_irqrestore(&xhci->lock, flags);
+		return 0;
 	}
 
 	vdev = xhci->devs[slot_id];
@@ -4279,8 +4294,8 @@ int xhci_alloc_dev(struct usb_hcd *hcd, struct usb_device *udev)
 	return 1;
 
 disable_slot:
-	xhci_disable_slot(xhci, slot_id);
-	xhci_free_virt_device(xhci, slot_id);
+	/* The previous device may still occupy xhci->devs[slot_id]. */
+	__xhci_disable_slot(xhci, slot_id, false);
 
 	return 0;
 }
