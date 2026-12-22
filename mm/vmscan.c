@@ -5436,10 +5436,6 @@ static long get_nr_to_scan(struct lruvec *lruvec, struct scan_control *sc, bool 
 
 static unsigned long get_nr_to_reclaim(struct scan_control *sc)
 {
-	/* don't abort memcg reclaim to ensure fairness */
-	if (!global_reclaim(sc))
-		return -1;
-
 	return max(sc->nr_to_reclaim, compact_gap(sc->order));
 }
 

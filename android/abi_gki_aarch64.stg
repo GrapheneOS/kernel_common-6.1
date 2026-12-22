@@ -12094,6 +12094,11 @@ pointer_reference {
   pointee_type_id: 0xad855341
 }
 pointer_reference {
+  id: 0x21ff2197
+  kind: POINTER
+  pointee_type_id: 0xadbc60c1
+}
+pointer_reference {
   id: 0x2208f89a
   kind: POINTER
   pointee_type_id: 0xa26304f7
@@ -29109,6 +29114,11 @@ pointer_reference {
   pointee_type_id: 0xd920878f
 }
 pointer_reference {
+  id: 0x3cd992e5
+  kind: POINTER
+  pointee_type_id: 0xd926ad09
+}
+pointer_reference {
   id: 0x3cdda08b
   kind: POINTER
   pointee_type_id: 0xd93664b2
@@ -34237,6 +34247,11 @@ qualified {
   id: 0xd90933f7
   qualifier: CONST
   qualified_type_id: 0x14637955
+}
+qualified {
+  id: 0xd926ad09
+  qualifier: CONST
+  qualified_type_id: 0x14dd02ac
 }
 qualified {
   id: 0xd93664b2
@@ -145089,6 +145104,11 @@ member {
   id: 0x71ef81cb
   name: "on"
   type_id: 0x9c649622
+}
+member {
+  id: 0xe5761377
+  name: "on_content_release"
+  type_id: 0x0f3dfb90
 }
 member {
   id: 0x094debc6
@@ -277513,6 +277533,24 @@ struct_union {
   }
 }
 struct_union {
+  id: 0x14dd02ac
+  kind: STRUCT
+  name: "wrapfd_listener_operations"
+  definition {
+    bytesize: 8
+    member_id: 0xe5761377
+  }
+}
+struct_union {
+  id: 0xadbc60c1
+  kind: UNION
+  name: "wrapfd_mappable"
+  definition {
+    bytesize: 8
+    member_id: 0x590c841e
+  }
+}
+struct_union {
   id: 0xaa41279c
   kind: STRUCT
   name: "writeback_control"
@@ -332508,6 +332546,12 @@ function {
   parameter_id: 0x11cfee5a
 }
 function {
+  id: 0x9bb31a72
+  return_type_id: 0x6720d32f
+  parameter_id: 0x18ea6ae3
+  parameter_id: 0x0258f96e
+}
+function {
   id: 0x9bb3403e
   return_type_id: 0x6720d32f
   parameter_id: 0x18bd6530
@@ -332705,10 +332749,26 @@ function {
   parameter_id: 0x054f691a
 }
 function {
+  id: 0x9bbb65ba
+  return_type_id: 0x6720d32f
+  parameter_id: 0x18ea6ae3
+  parameter_id: 0x0258f96e
+  parameter_id: 0x21ff2197
+}
+function {
   id: 0x9bbb9163
   return_type_id: 0x6720d32f
   parameter_id: 0x11cffa09
   parameter_id: 0x92233392
+}
+function {
+  id: 0x9bbc4dcc
+  return_type_id: 0x6720d32f
+  parameter_id: 0x18ea6ae3
+  parameter_id: 0x0258f96e
+  parameter_id: 0x3cd992e5
+  parameter_id: 0x18bd6530
+  parameter_id: 0x0cbf60eb
 }
 function {
   id: 0x9bbc7443
@@ -345729,6 +345789,11 @@ function {
   parameter_id: 0x188b9e81
 }
 function {
+  id: 0xf89ec1bc
+  return_type_id: 0x6d7f5ff6
+  parameter_id: 0x18ea6ae3
+}
+function {
   id: 0xf8a43ec4
   return_type_id: 0x6d7f5ff6
   parameter_id: 0x18019702
@@ -348159,6 +348224,15 @@ elf_symbol {
   crc: 0xe11057d9
   type_id: 0x9d760cc4
   full_name: "__hid_register_driver"
+}
+elf_symbol {
+  id: 0xb5d6f365
+  name: "__hid_report_raw_event"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xdf0bb1fd
+  type_id: 0x9d137c9f
+  full_name: "__hid_report_raw_event"
 }
 elf_symbol {
   id: 0xf245d4a3
@@ -390495,6 +390569,15 @@ elf_symbol {
   full_name: "is_vmalloc_addr"
 }
 elf_symbol {
+  id: 0x48ce3367
+  name: "is_wrapfd_file"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x7b2e6fbf
+  type_id: 0xf89ec1bc
+  full_name: "is_wrapfd_file"
+}
+elf_symbol {
   id: 0x2066c48d
   name: "isolate_and_split_free_page"
   is_defined: true
@@ -425652,6 +425735,78 @@ elf_symbol {
   full_name: "wq_worker_comm"
 }
 elf_symbol {
+  id: 0xa023548e
+  name: "wrapfd_acquire_ownership"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xf25e6a4d
+  type_id: 0x9bb31a72
+  full_name: "wrapfd_acquire_ownership"
+}
+elf_symbol {
+  id: 0x752af6cd
+  name: "wrapfd_add_listener"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x644c0507
+  type_id: 0x9bbc4dcc
+  full_name: "wrapfd_add_listener"
+}
+elf_symbol {
+  id: 0xe9a2eb50
+  name: "wrapfd_allow_guests"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xe72aab09
+  type_id: 0x9bb31a72
+  full_name: "wrapfd_allow_guests"
+}
+elf_symbol {
+  id: 0xbbaaefca
+  name: "wrapfd_del_listener"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x6e645bf2
+  type_id: 0x9bafba63
+  full_name: "wrapfd_del_listener"
+}
+elf_symbol {
+  id: 0x11cc816d
+  name: "wrapfd_get_mappable"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x775d32a7
+  type_id: 0x9bbb65ba
+  full_name: "wrapfd_get_mappable"
+}
+elf_symbol {
+  id: 0x11f394dc
+  name: "wrapfd_prohibit_guests"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x21f7d377
+  type_id: 0x9bb31a72
+  full_name: "wrapfd_prohibit_guests"
+}
+elf_symbol {
+  id: 0xdb8b2835
+  name: "wrapfd_put_mappable"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xc4d8b4ed
+  type_id: 0x9bbb65ba
+  full_name: "wrapfd_put_mappable"
+}
+elf_symbol {
+  id: 0x935eed3b
+  name: "wrapfd_release_ownership"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x8d5caa4e
+  type_id: 0x9bb31a72
+  full_name: "wrapfd_release_ownership"
+}
+elf_symbol {
   id: 0xac8c5d67
   name: "write_cache_pages"
   is_defined: true
@@ -426967,6 +427122,7 @@ interface {
   symbol_id: 0xe3bb3be3
   symbol_id: 0xdf924e64
   symbol_id: 0xb3d97fa3
+  symbol_id: 0xb5d6f365
   symbol_id: 0xf245d4a3
   symbol_id: 0x74b9825e
   symbol_id: 0xd672e937
@@ -431669,6 +431825,7 @@ interface {
   symbol_id: 0x73ffe9a9
   symbol_id: 0x03de6dc5
   symbol_id: 0xe4e974b3
+  symbol_id: 0x48ce3367
   symbol_id: 0x2066c48d
   symbol_id: 0x1cd74592
   symbol_id: 0xbb7edccb
@@ -435576,6 +435733,14 @@ interface {
   symbol_id: 0x4e8c6206
   symbol_id: 0x887e1dde
   symbol_id: 0x180eeaeb
+  symbol_id: 0xa023548e
+  symbol_id: 0x752af6cd
+  symbol_id: 0xe9a2eb50
+  symbol_id: 0xbbaaefca
+  symbol_id: 0x11cc816d
+  symbol_id: 0x11f394dc
+  symbol_id: 0xdb8b2835
+  symbol_id: 0x935eed3b
   symbol_id: 0xac8c5d67
   symbol_id: 0x73a49190
   symbol_id: 0xa643ac3f

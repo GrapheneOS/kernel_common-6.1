@@ -2105,6 +2105,24 @@ static inline int fuse_bpf_run(struct bpf_prog *prog, struct fuse_bpf_args *fba)
 	fer;								\
 })
 
+static inline bool fuse_bpf_backing_allowed(const struct fuse_conn *fc)
+{
+	/*
+	 * Gate FUSE-BPF lookup backing without requiring a new mount option,
+	 * because shipped MediaProvider mounts omit root_dir=. AppFuse mounts
+	 * with default_permissions and negotiates minor <= 15 in system_server,
+	 * whereas MediaProvider omits default_permissions and negotiates >= 31.
+	 */
+	return fc && !fc->default_permissions && fc->minor >= 31;
+}
+
+#else /* CONFIG_FUSE_BPF */
+
+static inline bool fuse_bpf_backing_allowed(const struct fuse_conn *fc)
+{
+	return false;
+}
+
 #endif /* CONFIG_FUSE_BPF */
 
 #endif /* _FS_FUSE_I_H */
